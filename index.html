@@ -8,12 +8,14 @@
 :root {
   --bg: #f7f6f3; --panel: #ffffff; --ink: #1c1b19; --muted: #66635d; --line: #e4e1db; --control-line: #8c8880;
   --accent: #2f5bea; --accent-ink: #ffffff; --ok: #1a7a43; --danger: #c43d3d; --chip: #efede8;
+  --side: #e7e4dc; --side-hover: #dcd8ce; --side-active: #ffffff; --side-muted: #5c5953;
   --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.05);
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #141414; --panel: #1d1d1c; --ink: #ecebe8; --muted: #9a978f; --line: #2f2e2b; --control-line: #6e6b65;
     --accent: #7b9bff; --accent-ink: #0d0d0d; --ok: #4cc27f; --danger: #ff7a7a; --chip: #272725;
+    --side: #2a2a29; --side-hover: #353533; --side-active: #454542; --side-muted: #b5b2aa;
     --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
   }
 }
@@ -21,20 +23,42 @@
 body { margin: 0; background: var(--bg); color: var(--ink);
   font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
 button, input, select { font: inherit; color: inherit; }
+/* sidebar: a rail one tint away from the page (darker in light mode, lighter in dark), with the logo above
+   square page buttons. A strip across the top in narrow windows (see the media queries) */
+#sidebar {
+  position: fixed; z-index: 11; top: 0; bottom: 0; left: 0; width: 88px; padding: 0 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  background: var(--side); }
+#app { margin-left: 88px; }
+.brand { display: flex; align-items: center; justify-content: center; flex: none; height: 72px; margin: 0; }  /* level with the top bar */
+.brand img { flex: none; width: 36px; height: 36px; }
+.nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; flex: none; width: 64px; height: 64px; padding: 0;
+  border: 0; border-radius: 12px; background: none; color: var(--side-muted); font-size: 12px; line-height: 1.2; cursor: pointer;
+  transition: background-color .15s, color .15s; }
+.nav-item svg { width: 20px; height: 20px; }
+.nav-item:hover { color: var(--ink); background: var(--side-hover); }
+.nav-item[aria-current="page"] { color: var(--ink); background: var(--side-active); font-weight: 600; }
+.nav-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 header { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 92%, transparent);
   backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 /* top bar: an edge-to-edge strip of cells divided by 1px lines, like the menu strip and the font grid */
-.bar { display: flex; align-items: stretch; min-height: 64px; border-bottom: 1px solid var(--line); }
+.bar { display: flex; align-items: stretch; min-height: 72px; border-bottom: 1px solid var(--line); }
 .bar > * { border-right: 1px solid var(--line); }
 .bar > :last-child { border-right: 0; }
-.brand { flex: none; display: flex; flex-direction: column; justify-content: center; margin: 0; padding: 12px 28px 12px 32px;
-  font-size: inherit; line-height: 1.2; }
-.brand-name { font-weight: 700; font-size: 18px; letter-spacing: -.01em; }
-.brand-sub { font-size: 12px; font-weight: 400; color: var(--muted); }
 .bar-cell { transition: background-color .15s; }
 .bar-cell:hover, .bar-cell:focus-within { background: color-mix(in srgb, var(--chip) 55%, transparent); }
-#preview { flex: 1 1 0; min-width: 80px; margin: 0; padding: 0 24px; border: 0; border-right: 1px solid var(--line); border-radius: 0; background: none;
+.preview-field { flex: 1 1 0; min-width: 80px; display: flex; border-right: 0; }
+#previewClear { flex: none; align-self: center; width: 32px; height: 32px; margin-right: 12px; padding: 0; border: 0; border-radius: 8px; background: none;
+  color: var(--muted); cursor: pointer; }
+#previewClear:hover { color: var(--ink); background: var(--chip); }
+#previewClear:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#preview { flex: 1 1 auto; width: 0; min-width: 0; margin: 0; padding: 0 12px 0 32px; border: 0; border-radius: 0; background: none;
   color: var(--ink); font-size: 15px; outline: none; }
+/* preset texts: outlined pills at the end of the preview field, on a row of their own when space is tight */
+.presets { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 20px 0 0; transition: background-color .15s; }
+.preview-field:is(:hover, :focus-within) + .presets { background: color-mix(in srgb, var(--chip) 55%, transparent); }
+.presets .chip { background: none; border-color: var(--line); transition: background-color .15s, border-color .15s; }
+.presets .chip:hover { border-color: var(--control-line); }
+.presets .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); }
 #preview::placeholder { color: var(--muted); }
 /* search: a square cell with a magnifying glass that widens into a field */
 .search-wrap { flex: 0 1 auto; min-width: 60px; display: flex; align-items: stretch; }  /* may shrink when space is tight */
@@ -178,6 +202,77 @@ dl.info dd { padding-left: 20px; word-break: break-word; }
 pre.code { margin: 0; padding: 18px 32px; border-bottom: 1px solid var(--line); overflow: auto; font-size: 12px; line-height: 1.6;
   white-space: pre-wrap; word-break: break-all; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
 
+/* pairing view: a heading font and a body font set together, in the same edge-to-edge cells */
+body.page :is(.row2, .row3, main, #searchWrap) { display: none; }
+#pairing, #compare { padding-bottom: 40px; overflow-x: hidden; overflow-x: clip; }
+.page-head h2 { flex: 1 1 auto; margin: 0; padding: 16px 32px; font-size: 14px; font-weight: 600; }
+.pair-picks { display: flex; border-bottom: 1px solid var(--line); }
+.pair-cell { flex: 1 1 0; min-width: 0; display: flex; border-right: 1px solid var(--line); transition: background-color .15s; }
+.pair-cell:hover, .pair-cell:focus-within { background: color-mix(in srgb, var(--chip) 55%, transparent); }
+.font-field { position: relative; flex: 1 1 auto; min-width: 0; }
+.font-field label { position: absolute; left: 32px; top: 12px; color: var(--muted); font-size: 12px; pointer-events: none; }
+.font-field input { width: 100%; height: 100%; min-height: 66px; padding: 28px 12px 10px 32px; border: 0; background: none; outline: none;
+  font-size: 16px; font-weight: 600; text-overflow: ellipsis; }
+.font-field input:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.pair-cell .menu-cell { flex: none; border-right: 0; border-left: 1px solid var(--line); }
+.pair-cell .menu-cell select { height: 100%; }
+.font-options { position: absolute; z-index: 5; left: 0; right: 0; top: 100%; margin: 0; padding: 0; list-style: none; background: var(--panel);
+  border: 1px solid var(--line); border-top: 0; box-shadow: var(--shadow); }
+.font-options li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 20px 10px 32px; cursor: pointer; }
+.font-options li span { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.font-options li[aria-selected="true"] { background: var(--chip); }
+.font-options .none { color: var(--muted); cursor: default; }
+/* buttons in these strips are cells too */
+.cell-btn { flex: 1 1 auto; min-height: 52px; padding: 0 20px; border: 0; border-right: 1px solid var(--line); border-radius: 0; background: none;
+  color: var(--ink); cursor: pointer; white-space: nowrap; transition: background-color .15s; }
+.pair-picks .cell-btn { flex: none; }
+.pair-picks > :last-child, .pair-actions > :last-child { border-right: 0; }
+.cell-btn:hover { background: color-mix(in srgb, var(--chip) 55%, transparent); }
+.cell-btn:focus-visible, .pair-open:focus-visible, .pair-remove:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+.cell-btn.primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.cell-btn.primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
+.cell-btn:disabled { opacity: .6; cursor: default; }
+.pair-specimen { padding: 56px 32px 48px; border-bottom: 1px solid var(--line); }
+.pair-specimen > * { max-width: 680px; }
+.pair-specimen .pair-h { margin: 0 0 20px; line-height: 1.15; word-break: break-word; }
+.pair-specimen p { margin: 0 0 14px; font-size: 17px; line-height: 1.6; }
+.pair-actions, .page-head { display: flex; border-bottom: 1px solid var(--line); }
+.pair-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); margin-right: -1px; clip-path: inset(0 1px 0 0); }
+.pair-card { position: relative; display: flex; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.pair-open { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 28px 32px; border: 0; background: none; color: var(--ink);
+  text-align: left; cursor: pointer; transition: background-color .15s; }
+.pair-open:hover { background: color-mix(in srgb, var(--chip) 50%, transparent); }
+.pair-open[aria-pressed="true"] { background: var(--chip); }
+.pair-open .pair-h { font-size: 26px; line-height: 1.2; overflow: hidden; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; }
+.pair-open .pair-b { font-size: 15px; line-height: 1.5; }
+.pair-open .card-name { margin-top: auto; padding-top: 10px; }
+.pair-card .pair-remove { position: absolute; top: 0; right: 0; width: 44px; height: 44px; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.pair-remove:hover { color: var(--ink); }
+.pair-open.removable { padding-right: 48px; }
+.pair-none { padding: 28px 32px; border-bottom: 1px solid var(--line); color: var(--muted); }
+/* compare view: one column per font. Every row is a grid with the same columns, so like sits next to like */
+.compare-table { overflow-x: auto; }
+.compare-row { display: grid; grid-template-columns: repeat(var(--fonts), minmax(var(--col, 240px), 1fr)); min-width: calc(var(--fonts) * var(--col, 240px)); }
+.compare-row > * { min-width: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.compare-row > :last-child { border-right: 0; }
+.compare-pick { display: flex; }
+.compare-remove { flex: none; width: 48px; border: 0; border-left: 1px solid var(--line); background: none; color: var(--muted); cursor: pointer; transition: background-color .15s, color .15s; }
+.compare-remove:hover { color: var(--ink); background: color-mix(in srgb, var(--chip) 55%, transparent); }
+.compare-remove:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+.compare-row .menu-cell select { max-width: none; padding-left: 32px; }
+.compare-cell { padding: 22px 32px; }
+.compare-cell .label { margin-bottom: 8px; color: var(--muted); font-size: 12px; }
+.compare-cell .sample { display: block; overflow: visible; }
+.compare-text { font-size: 16px; line-height: 1.55; }
+.compare-alike { font-size: 30px; line-height: 1.3; word-spacing: .15em; }
+.compare-glyphs { font-size: 20px; line-height: 1.45; word-break: break-all; }
+.compare-fact { padding: 12px 32px; word-break: break-word; }
+.compare-fact .label { color: var(--muted); font-size: 12px; }
+.compare-actions { display: flex; }
+.compare-actions > :last-child { border-right: 0; }
+.compare-actions .cell-btn { padding: 0 12px; }
+
 #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: var(--ink); color: var(--bg);
   padding: 10px 16px; border-radius: 10px; opacity: 0; transition: all .2s; z-index: 30; pointer-events: none; max-width: 90vw; }
 #toast.show { opacity: 1; transform: translateX(-50%); }
@@ -214,15 +309,31 @@ pre.code { margin: 0; padding: 18px 32px; border-bottom: 1px solid var(--line); 
   #grid .card.build-in, .style-row.build-in { animation: none; }
 }
 
+@media (max-width: 1200px) {
+  .bar { flex-wrap: wrap; }
+  .preview-field { min-height: 72px; border-right: 1px solid var(--line); }
+  .presets { order: 5; flex: 1 1 100%; padding: 12px 32px; border-top: 1px solid var(--line); border-right: 0; }
+  .preview-field:is(:hover, :focus-within) + .presets { background: none; }
+}
+@media (max-width: 1006px) {  /* heading and body fonts on a row each */
+  .pair-picks { flex-wrap: wrap; }
+  .pair-cell { flex: 1 1 calc(100% - 100px); }
+  .pair-picks .cell-btn { flex: none; width: 100px; border-right: 0; }
+  .pair-picks > :nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+}
 @media (max-width: 600px) {
+  #sidebar { position: static; width: auto; flex-direction: row; padding: 8px 12px 8px 20px; }
+  #app { margin-left: 0; }
+  .brand { height: auto; margin-right: auto; }
   .d-title, #drawer h3, .style-row, dl.info dt, pre.code, .d-note { padding-left: 20px; padding-right: 20px; }
   dl.info { grid-template-columns: minmax(96px, 120px) 1fr; }
   dl.info dd { padding-right: 20px; }
   .row2, #newBanner, .card, #grid.list .card { padding-left: 20px; padding-right: 20px; }
-  .bar { flex-wrap: wrap; }
-  .brand { flex: 1 1 100%; padding: 14px 20px; border-right: 0; border-bottom: 1px solid var(--line); }
-  #preview { min-height: 52px; padding: 0 20px; }
-  .search-wrap.open { flex: 1 1 100%; order: 3; border-top: 1px solid var(--line); border-right: 0; }
+  .preview-field { min-height: 52px; }
+  #preview { padding: 0 8px 0 20px; }
+  .presets { order: 2; padding: 12px 20px; gap: 6px; }
+  .presets .chip { padding: 5px 10px; }
+  .search-wrap.open { flex: 1 1 100%; order: 3; min-height: 52px; border-top: 1px solid var(--line); border-right: 0; }
   .search-wrap.open #search { width: 100%; }
   .size { flex: 1 1 100%; order: 4; min-height: 52px; padding: 0 20px; border-top: 1px solid var(--line); }
   .size #size { flex: 1; }
@@ -230,15 +341,43 @@ pre.code { margin: 0; padding: 18px 32px; border-bottom: 1px solid var(--line); 
   .menu-cell:not(.view-cell) { flex: 1 1 0; }
   .menu-cell select, .menu-cell:first-child select { padding-left: 20px; padding-right: 36px; }
   .menu-cell::after { right: 16px; }
-  #grid { grid-template-columns: 1fr; }
+  #grid, .pair-cards { grid-template-columns: 1fr; }
+  .pair-cell { flex: 1 1 100%; border-right: 0; border-bottom: 1px solid var(--line); }
+  .pair-cell .menu-cell:not(.view-cell) { flex: 0 0 auto; }
+  .pair-picks .cell-btn { flex: 1 1 100%; }
+  .pair-actions, .page-head { flex-wrap: wrap; }
+  .font-field label { left: 20px; }
+  .font-field input, .font-options li { padding-left: 20px; }
+  .pair-specimen { padding: 36px 20px 28px; }
+  .pair-open, .pair-none, .page-head h2 { padding-left: 20px; }
+  .page-head h2 { flex-basis: 100%; }
+  #compare { --col: 180px; }
+  #compare .page-head { flex-wrap: nowrap; }
+  #compare .page-head h2 { flex-basis: auto; }
+  .compare-cell, .compare-fact { padding-left: 20px; padding-right: 20px; }
+  .compare-row .menu-cell select { padding-left: 20px; }
+  .compare-remove { width: 40px; }
+  .compare-actions { flex-direction: column; }
+  .compare-actions .cell-btn { border-right: 0; border-bottom: 1px solid var(--line); }
+  .compare-actions > :last-child { border-bottom: 0; }
 }
 </style>
 </head>
 <body>
+<nav id="sidebar" aria-label="Main">
+  <h1 class="brand"><img src="data:image/png;base64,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" alt="Ligatures"></h1>
+  <button class="nav-item" data-view="Browse"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>Browse</button>
+  <button class="nav-item" data-view="Pairing"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M1.5 3h7M5 3v10M10 8h4.5M10 13h4.5"/></svg>Pairing</button>
+  <button class="nav-item" data-view="Compare"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2" width="5" height="12" rx="1.2"/><rect x="9.5" y="2" width="5" height="12" rx="1.2"/></svg>Compare</button>
+</nav>
+<div id="app">
 <header>
   <div class="bar">
-    <h1 class="brand"><span class="brand-name">Ligatures</span><span class="brand-sub">The free fonts manager</span></h1>
-    <input id="preview" class="bar-cell" type="text" placeholder="Type to preview…" value="" aria-label="Preview text">
+    <div class="preview-field bar-cell">
+      <input id="preview" type="text" placeholder="Type to preview…" value="" aria-label="Preview text">
+      <button id="previewClear" type="button" aria-label="Clear preview text" title="Clear" hidden>✕</button>
+    </div>
+    <div class="presets" id="presets" role="group" aria-label="Preset preview texts"></div>
     <div class="search-wrap bar-cell" id="searchWrap">
       <button id="searchBtn" type="button" aria-label="Search fonts" aria-expanded="false" aria-controls="search" title="Search ( / )">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg>
@@ -288,6 +427,10 @@ pre.code { margin: 0; padding: 18px 32px; border-bottom: 1px solid var(--line); 
   <div id="sentinel"></div>
 </main>
 
+<section id="pairing" aria-label="Font pairing" hidden></section>
+<section id="compare" aria-label="Compare fonts" hidden></section>
+</div>
+
 <div id="scrim"></div>
 <aside id="drawer" aria-hidden="true"></aside>
 <div id="toast"></div>
@@ -295,9 +438,16 @@ pre.code { margin: 0; padding: 18px 32px; border-bottom: 1px solid var(--line); 
 <script>
 const TOKEN = "__FM_TOKEN__";
 const DEFAULT_TEXT = "The quick brown fox jumps over the lazy dog";
+const PRESETS = {
+  Pangram: DEFAULT_TEXT,
+  Alphabet: "ABCDEFGHIJKLM NOPQRSTUVWXYZ abcdefghijklm nopqrstuvwxyz",
+  Numbers: "0123456789 $1,234.56 50% 7:30 24/7",
+  Paragraph: "Typography gives a text its voice before anyone reads a word. The shape of each letter, the space around it and the length of a line all decide how easily the eye moves, and how long a reader wants to stay.",
+};
 const PAGE = 48;
 const CATS = ["All", "Sans Serif", "Serif", "Display", "Handwriting", "Monospace"];
-const VIEWS = ["Browse", "New", "Installed", "Favorites"];
+const VIEWS = ["Browse", "New", "Installed", "Favorites"];  // chips on the Browse page
+const PAGES = {Pairing: () => renderPairing(), Compare: () => renderCompare()};  // views with a page of their own
 const WEIGHT_NAMES = {50:"Hairline",100:"Thin",200:"ExtraLight",300:"Light",400:"Regular",500:"Medium",350:"Book",600:"SemiBold",700:"Bold",800:"ExtraBold",900:"Black",1000:"ExtraBlack"};
 const SOURCE_NAMES = {google: "Google Fonts", fontshare: "Fontshare"};
 
@@ -377,6 +527,14 @@ function loadPreview(f, variants) {
   }
   return Promise.all(variants.map((v) => document.fonts.load(`${v.endsWith("i") ? "italic " : ""}${parseInt(v) || 400} 16px "${cssStr(fam)}"`).catch(() => {})));
 }
+function genericFamily(f) { return {"Serif": "serif", "Monospace": "monospace", "Handwriting": "cursive"}[f.category] || "sans-serif"; }
+// The stylesheet URL for using a family on a website.
+function embedUrl(f, variants) {
+  return f.source === "fontshare"
+    ? `https://api.fontshare.com/v2/css?f[]=${f.slug}@${variants.map((v) => f.faces[v].number).join(",")}&display=swap`
+    : cssUrl(f.family, variants);
+}
+const GOOGLE_PRECONNECT = `<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n`;
 function variantStyle(v) { return `font-weight:${parseInt(v) || 400};font-style:${v.endsWith("i") ? "italic" : "normal"}`; }
 function variantLabel(v) { const w = parseInt(v) || 400; return `${WEIGHT_NAMES[w] || w} ${w}${v.endsWith("i") ? " Italic" : ""}`; }
 
@@ -442,6 +600,11 @@ function cardHtml(f) {
 }
 
 function render() {
+  const page = PAGES[S.view];
+  document.body.classList.toggle("page", !!page);
+  $("#pairing").hidden = S.view !== "Pairing";
+  $("#compare").hidden = S.view !== "Compare";
+  if (page) return page();
   computeList();
   const grid = $("#grid");
   grid.innerHTML = "";
@@ -475,11 +638,15 @@ function updateCard(family) {
     card.querySelector(".card-top").replaceWith(tmp.querySelector(".card-top"));
   });
   if (drawerFamily === family) openDrawer(family, true);
+  if (PAGES[S.view]) PAGES[S.view]();
 }
 
 function renderChips() {
+  document.querySelectorAll(".nav-item").forEach((b) => {
+    if (b.dataset.view === (PAGES[S.view] ? S.view : "Browse")) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
   const newCount = Object.keys(S.newFamilies).length;
-  $("#views").innerHTML = VIEWS.filter((v) => v !== "New" || newCount || S.view === "New").map((v) => `<button class="chip" aria-pressed="${S.view === v}" data-view="${v}">${v}${
+  $("#views").innerHTML = VIEWS.filter((v) => v !== "New" || newCount || S.view === "New").map((v) => `<button class="chip" aria-pressed="${S.view === v}" data-view="${v}">${v === "Browse" ? "All fonts" : v}${
     v === "Installed" ? ` <span class="count">${Object.keys(S.installed).length}</span>` :
     v === "Favorites" ? ` <span class="count">${S.favorites.size}</span>` :
     v === "New" ? ` <span class="count">${newCount}</span>` : ""}</button>`).join(" ");
@@ -497,10 +664,7 @@ function openDrawer(family, keepScroll) {
   const ff = `font-family:'${cssStr(previewFamily(f))}',sans-serif`;
   const inst = S.installed[f.family];
   const fontshare = f.source === "fontshare";
-  const generic = f.category === "Serif" ? "serif" : f.category === "Monospace" ? "monospace" : f.category === "Handwriting" ? "cursive" : "sans-serif";
-  const embed = fontshare
-    ? `<link href="https://api.fontshare.com/v2/css?f[]=${f.slug}@${f.variants.map((v) => f.faces[v].number).join(",")}&display=swap" rel="stylesheet">\n\nfont-family: "${f.family}", ${generic};`
-    : `<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="${cssUrl(f.family, f.variants)}" rel="stylesheet">\n\nfont-family: "${f.family}", ${generic};`;
+  const embed = `${fontshare ? "" : GOOGLE_PRECONNECT}<link href="${embedUrl(f, f.variants)}" rel="stylesheet">\n\nfont-family: "${f.family}", ${genericFamily(f)};`;
   const pageUrl = fontshare ? f.link : `https://fonts.google.com/specimen/${encodeURIComponent(f.family).replace(/%20/g, "+")}`;
   d.innerHTML = `
     <div class="d-head">
@@ -515,6 +679,8 @@ function openDrawer(family, keepScroll) {
         ${installBtn(f)}
         <button class="btn" data-act="fav" data-family="${fam}">${S.favorites.has(f.family) ? "★ Favorited" : "☆ Favorite"}</button>
         <a class="btn" target="_blank" rel="noopener" href="${esc(pageUrl)}">Open on ${SOURCE_NAMES[f.source] || "Google Fonts"} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+        <button class="btn" data-act="pair" data-family="${fam}">Pair</button>
+        <button class="btn" data-act="compare" data-family="${fam}">Compare</button>
         <button class="btn" data-act="copy">Copy embed code</button>
       </div>
       ${inst ? `<div class="d-note">Installed ${inst.files} file${inst.files === 1 ? "" : "s"} to ${esc(S.fontDir)}${inst.missing ? ` · ${inst.missing} missing` : ""}</div>` : ""}
@@ -553,6 +719,396 @@ function closeDrawer() {
   $("#scrim").classList.remove("open");
 }
 
+// ---------- pairing ----------
+const PAIR_HEADING = "Good type goes unnoticed";
+const PAIR_BODY = "A heading sets the tone. The text below it does the quiet work of being read.";
+// Well-known pairs, heading first. They rank above the rule-based suggestions.
+const KNOWN_PAIRS = [
+  ["Playfair Display", "Source Sans 3"], ["Playfair Display", "Lato"], ["Abril Fatface", "Lato"], ["Abril Fatface", "Poppins"],
+  ["Montserrat", "Merriweather"], ["Montserrat", "Lora"], ["Oswald", "Merriweather"], ["Oswald", "Lato"], ["Raleway", "Lora"],
+  ["Raleway", "Merriweather"], ["Lora", "Open Sans"], ["Merriweather", "Open Sans"], ["Bebas Neue", "Montserrat"], ["Bebas Neue", "Open Sans"],
+  ["Archivo Black", "Roboto"], ["DM Serif Display", "DM Sans"], ["Cormorant Garamond", "Montserrat"], ["Libre Baskerville", "Source Sans 3"],
+  ["Space Grotesk", "Work Sans"], ["Fraunces", "Inter"], ["Instrument Serif", "Inter"], ["Work Sans", "Merriweather"],
+  ["Poppins", "Lora"], ["Roboto Slab", "Open Sans"], ["Pacifico", "Open Sans"], ["Lobster", "Cabin"], ["Anton", "Work Sans"],
+];
+const KNOWN = new Set(KNOWN_PAIRS.map((p) => p.join("|")));
+// How well a body category complements a heading category; missing combinations aren't suggested.
+const CONTRAST = {
+  "Serif": {"Sans Serif": 3, "Monospace": 1}, "Sans Serif": {"Serif": 3, "Sans Serif": .5, "Monospace": 1},
+  "Display": {"Sans Serif": 3, "Serif": 2}, "Handwriting": {"Sans Serif": 3, "Serif": 2}, "Monospace": {"Sans Serif": 3, "Serif": 2},
+};
+const PAIR_SUGGESTIONS = 12;
+const PAIR_POPULAR = 400;  // Latin suggestions come from families ranked at least this high
+// h/b: families, hw/bw: their variants, suggest: which half the suggestions replace
+const P = {h: "", b: "", hw: "", bw: "", suggest: "b", saved: []};
+
+function savePairs() {
+  try { localStorage.setItem("fm-pairs", JSON.stringify(P)); } catch (e) { toast("Couldn't save: storage is unavailable"); }
+}
+function restorePairs() {
+  let p = {};
+  try { p = JSON.parse(localStorage.getItem("fm-pairs") || "{}") || {}; } catch (e) {}
+  // Families can leave the catalog, or be missing while a library is offline: keep those saved, but don't show them.
+  P.saved = Array.isArray(p.saved) ? p.saved.filter((x) => x && x.h && x.b) : [];
+  P.suggest = p.suggest === "h" ? "h" : "b";
+  if (usablePair(p)) return Object.assign(P, {h: p.h, b: p.b, hw: p.hw, bw: p.bw});
+  const known = KNOWN_PAIRS.find(([h, b]) => S.byName.has(h) && S.byName.has(b));
+  if (known) { setPairFont("h", known[0]); setPairFont("b", known[1]); }
+  else shufflePair();
+}
+function usablePair(p) {
+  const h = S.byName.get(p.h), b = S.byName.get(p.b);
+  return !!h && !!b && h.variants.includes(p.hw) && b.variants.includes(p.bw);
+}
+function samePair(x, y) { return x.h === y.h && x.b === y.b && x.hw === y.hw && x.bw === y.bw; }
+function nearestVariant(f, weight) {
+  const upright = f.variants.filter((v) => !v.endsWith("i"));
+  return (upright.length ? upright : f.variants).reduce((a, v) => Math.abs(parseInt(v) - weight) < Math.abs(parseInt(a) - weight) ? v : a);
+}
+function setPairFont(role, family) {
+  P[role] = family;
+  P[role + "w"] = nearestVariant(S.byName.get(family), role === "h" ? 700 : 400);
+}
+
+function mainScript(f) { return f.subsets.includes("latin") ? "latin" : f.subsets.find((s) => s !== "menu"); }
+function isSpecial(f) { return /Barcode|Emoji|Symbols|Icons|Redacted|Guides|^Flow |^Noto (Sans|Serif) .| (Deva|Arabic|Hebrew|Thai|JP|KR|TC|HK)$/.test(f.family) || (f.colorCapabilities || []).length > 0; }
+function suitsBody(f, script) {  // long text needs a regular and a bold, and in Latin a true italic
+  return ["Sans Serif", "Serif", "Monospace"].includes(f.category) && f.variants.includes("400") && f.variants.includes("700") &&
+    (script !== "latin" || f.variants.includes("400i")) && !/Condensed|Narrow|Display|Caps| SC$/.test(f.family);
+}
+function suitsHeading(f) {
+  return f.category === "Display" || f.category === "Handwriting" || f.variants.some((v) => parseInt(v) >= 600);
+}
+// "IBM Plex Sans" and "IBM Plex Serif" share the stem "IBM Plex"
+function stem(name) { return name.replace(/( (Sans|Serif|Slab|Mono|Display|Text|Code|Pro|\d+))+$/, ""); }
+function isSibling(a, b) { return a.category !== b.category && stem(a.family) === stem(b.family); }
+// A stable number from 0 to 1 per pair, so every font doesn't get the same few popular partners.
+function pairVariety(h, b) {
+  let n = 0;
+  for (const c of h.family + "|" + b.family) n = (n * 31 + c.codePointAt(0)) >>> 0;
+  return (n % 997) / 997;
+}
+function pairScore(h, b) {  // 0: don't suggest
+  const contrast = (CONTRAST[h.category] || {})[b.category];
+  if (!contrast) return 0;
+  const candidate = P.suggest === "h" ? h : b;
+  const popular = 1 - Math.log(Math.max(candidate.popularity || 2000, 1)) / Math.log(2500);
+  return contrast + 3 * popular + 1.5 * pairVariety(h, b) + (KNOWN.has(h.family + "|" + b.family) ? 6 : 0) + (isSibling(h, b) ? 5 : 0);
+}
+function pairReason(h, b) {
+  if (isSibling(h, b)) return "Same type family";
+  if (KNOWN.has(h.family + "|" + b.family)) return "Well-known pair";
+  const short = {"Sans Serif": "sans", "Serif": "serif", "Monospace": "mono", "Display": "display", "Handwriting": "handwriting"};
+  const text = `${short[h.category]} + ${short[b.category]}`;
+  return text[0].toUpperCase() + text.slice(1);
+}
+// Families that go with the current heading (or body), best first.
+function pairSuggestions() {
+  const role = P.suggest, fixed = S.byName.get(role === "b" ? P.h : P.b), script = mainScript(fixed);
+  return S.families
+    .filter((f) => f !== fixed && f.subsets.includes(script) && (script !== "latin" || (!isSpecial(f) && f.popularity <= PAIR_POPULAR)) && (role === "b" ? suitsBody(f, script) : suitsHeading(f)))
+    .map((f) => ({f, score: role === "b" ? pairScore(fixed, f) : pairScore(f, fixed)}))
+    .filter((x) => x.score > 0)
+    .sort((x, y) => y.score - x.score).slice(0, PAIR_SUGGESTIONS).map((x) => x.f);
+}
+function bestBodyFor(family, among) {  // sets the heading and picks one of its top suggestions as the body
+  P.suggest = "b";
+  setPairFont("h", family);
+  const options = pairSuggestions();
+  const body = options[Math.floor(Math.random() * Math.min(among, options.length))];
+  if (body) setPairFont("b", body.family);
+  else if (!P.b) setPairFont("b", family);
+}
+function shufflePair() {
+  const pool = S.families.filter((f) => f.family !== P.h && f.subsets.includes("latin") && !isSpecial(f) && suitsHeading(f))
+    .sort((a, b) => a.popularity - b.popularity).slice(0, 300);
+  bestBodyFor((pool[Math.floor(Math.random() * pool.length)] || S.families[0]).family, 6);
+}
+
+function pairFontStyle(f, v) { return `font-family:'${cssStr(previewFamily(f))}',${genericFamily(f)};${variantStyle(v)}`; }
+function pairBodyVariants(f, v) {  // the chosen style plus the italic and bold that running text uses
+  return [...new Set([v, parseInt(v) + "i", "700"])].filter((x) => f.variants.includes(x));
+}
+function pairFieldHtml(role) {
+  const id = role === "h" ? "pairHeading" : "pairBody", name = role === "h" ? "Heading" : "Body", f = S.byName.get(P[role]);
+  return `<div class="pair-cell">
+    <div class="font-field"><label for="${id}">${name}</label>
+      <input id="${id}" data-role="${role}" type="text" value="${esc(f.family)}" autocomplete="off" spellcheck="false" role="combobox"
+        aria-autocomplete="list" aria-expanded="false" aria-controls="${id}List">
+      <ul id="${id}List" class="font-options" role="listbox" aria-label="${name} fonts" hidden></ul></div>
+    <div class="menu-cell"><select id="${id}Weight" data-role="${role}" aria-label="${name} style">${f.variants.map((v) => `<option value="${v}"${v === P[role + "w"] ? " selected" : ""}>${variantLabel(v)}</option>`).join("")}</select></div>
+  </div>`;
+}
+function pairCardHtml(p, id, act, data, note, removable) {
+  const h = S.byName.get(p.h), b = S.byName.get(p.b);
+  return `<div class="pair-card"><button class="pair-open${removable ? " removable" : ""}" id="${id}" data-act="${act}" ${data} aria-pressed="${samePair(p, P)}">
+      <span class="pair-h" style="${pairFontStyle(h, p.hw)}">${esc(S.text || PAIR_HEADING)}</span>
+      <span class="pair-b" style="${pairFontStyle(b, p.bw)}">${esc(PAIR_BODY)}</span>
+      <span class="card-name">${esc(p.h)} + ${esc(p.b)}</span><span class="card-meta">${esc(note)}</span>
+    </button>${removable ? `<button class="pair-remove" data-act="pair-remove" ${data} aria-label="Remove ${esc(p.h)} + ${esc(p.b)}" title="Remove">✕</button>` : ""}</div>`;
+}
+function renderPairing() {
+  const el = $("#pairing"), focused = el.contains(document.activeElement) ? document.activeElement.id : "";
+  const h = S.byName.get(P.h), b = S.byName.get(P.b);
+  const missing = [...new Set([P.h, P.b])].filter((x) => !S.installed[x]);
+  const busy = S.busy.has(P.h) || S.busy.has(P.b);
+  const isSaved = P.saved.some((x) => samePair(x, P));
+  const byBody = P.suggest === "b";
+  const suggested = pairSuggestions().map((f) => byBody
+    ? {h: P.h, hw: P.hw, b: f.family, bw: f.family === P.b ? P.bw : nearestVariant(f, 400)}
+    : {h: f.family, hw: f.family === P.h ? P.hw : nearestVariant(f, 700), b: P.b, bw: P.bw});
+  const saved = P.saved.map((p, i) => ({p, i})).filter((x) => usablePair(x.p));
+  el.innerHTML = `
+    <div class="pair-picks">
+      ${pairFieldHtml("h")}<button class="cell-btn" id="pairSwap" data-act="pair-swap" title="Swap heading and body">⇄<span class="sr-only"> Swap heading and body</span></button>
+      ${pairFieldHtml("b")}<button class="cell-btn" id="pairShuffle" data-act="pair-shuffle">Shuffle</button>
+    </div>
+    <div class="pair-specimen">
+      <div class="pair-h" style="${pairFontStyle(h, P.hw)};font-size:${S.size}px">${esc(S.text || PAIR_HEADING)}</div>
+      <div style="${pairFontStyle(b, P.bw)}">
+        <p>${esc(PAIR_BODY)} When the two are <b>different enough to tell apart</b> and <i>alike enough to belong together</i>, a page feels settled before anyone reads a word.</p>
+        <p>Look at the shapes they share: the width of the letters, the height of the lowercase, the weight of the strokes. Then check the details you’ll need, such as 0123456789, “quotes” &amp; (brackets).</p>
+      </div>
+    </div>
+    <div class="pair-actions">
+      <button class="cell-btn primary" id="pairInstall" data-act="pair-install"${busy || !missing.length ? " disabled" : ""}>${busy ? "Working…" : !missing.length ? "✓ Installed" : missing.length === 2 ? "Install both" : `Install ${esc(missing[0])}`}</button>
+      <button class="cell-btn" id="pairSave" data-act="pair-save" aria-pressed="${isSaved}">${isSaved ? "★ Saved" : "☆ Save pair"}</button>
+      <button class="cell-btn" id="pairCopy" data-act="pair-copy">Copy CSS</button>
+    </div>
+    <div class="page-head"><h2>Suggestions for ${esc(byBody ? P.h : P.b)}</h2>
+      <div class="seg" role="group" aria-label="Suggest">
+        <button id="pairSuggestB" data-act="pair-suggest" data-role="b" aria-pressed="${byBody}">Body fonts</button>
+        <button id="pairSuggestH" data-act="pair-suggest" data-role="h" aria-pressed="${!byBody}">Heading fonts</button>
+      </div></div>
+    ${suggested.length ? `<div class="pair-cards">${suggested.map((p, i) => pairCardHtml(p, `pairSuggestion${i}`, "pair-pick", `data-family="${esc(byBody ? p.b : p.h)}"`, pairReason(S.byName.get(p.h), S.byName.get(p.b)))).join("")}</div>`
+      : `<div class="pair-none">No suggestions for this font. Choose any other font above.</div>`}
+    <div class="page-head"><h2>Saved pairs</h2></div>
+    ${saved.length ? `<div class="pair-cards">${saved.map(({p, i}) => pairCardHtml(p, `pairSaved${i}`, "pair-load", `data-index="${i}"`, `${variantLabel(p.hw)} + ${variantLabel(p.bw)}`, true)).join("")}</div>`
+      : `<div class="pair-none">No saved pairs yet. Choose “Save pair” to keep one here.</div>`}`;
+  if (focused && document.getElementById(focused)) document.getElementById(focused).focus({preventScroll: true});
+  loadPreview(h, [P.hw]);
+  loadPreview(b, pairBodyVariants(b, P.bw));
+  for (const p of [...suggested, ...saved.map((x) => x.p)]) {
+    loadPreview(S.byName.get(p.h), [p.hw]);
+    loadPreview(S.byName.get(p.b), [p.bw]);
+  }
+}
+function pairCss() {
+  const h = S.byName.get(P.h), b = S.byName.get(P.b);
+  const wanted = h === b ? [[h, [...new Set([P.hw, ...pairBodyVariants(b, P.bw)])]]] : [[h, [P.hw]], [b, pairBodyVariants(b, P.bw)]];
+  const rule = (sel, f, v) => `${sel} { font-family: "${f.family}", ${genericFamily(f)}; font-weight: ${parseInt(v)};${v.endsWith("i") ? " font-style: italic;" : ""} }`;
+  return (wanted.some(([f]) => f.source !== "fontshare") ? GOOGLE_PRECONNECT : "") +
+    wanted.map(([f, v]) => `<link href="${embedUrl(f, v)}" rel="stylesheet">`).join("\n") +
+    `\n\n${rule("body", b, P.bw)}\n${rule("h1, h2, h3", h, P.hw)}`;
+}
+async function installPair() {
+  const families = [...new Set([P.h, P.b])].filter((x) => !S.installed[x]);
+  for (const x of families) await doInstall(x, false);
+  if (families.length < 2) return;  // doInstall has already reported a single one
+  const failed = families.filter((x) => !S.installed[x]);
+  toast(failed.length ? `Couldn't install ${failed.join(" or ")}` : `Installed ${families.join(" and ")}`);
+}
+function pairAction(act, t) {
+  if (act === "pair-install") return installPair();
+  if (act === "pair-copy") return navigator.clipboard.writeText(pairCss()).then(() => toast("CSS copied"), () => toast("Couldn't copy the CSS"));
+  if (act === "pair") {  // from the details panel
+    bestBodyFor(t.dataset.family, 1);
+    closeDrawer();
+    S.view = "Pairing"; savePairs(); renderChips(); render(); scrollTo(0, 0);
+    return $("#pairHeadingWeight").focus({preventScroll: true});
+  }
+  if (act === "pair-swap") { const {h, b} = P; setPairFont("h", b); setPairFont("b", h); }
+  if (act === "pair-shuffle") shufflePair();
+  if (act === "pair-suggest") P.suggest = t.dataset.role;
+  if (act === "pair-pick") setPairFont(P.suggest, t.dataset.family);
+  if (act === "pair-load") { const {h, b, hw, bw} = P.saved[t.dataset.index]; Object.assign(P, {h, b, hw, bw}); scrollTo(0, 0); }
+  if (act === "pair-remove") { P.saved.splice(t.dataset.index, 1); toast("Pair removed"); }
+  if (act === "pair-save") {
+    const {h, b, hw, bw} = P, i = P.saved.findIndex((x) => samePair(x, P));
+    if (i >= 0) P.saved.splice(i, 1); else P.saved.unshift({h, b, hw, bw});
+    toast(i >= 0 ? "Pair removed" : "Pair saved");
+  }
+  savePairs(); renderPairing();
+}
+
+// The font fields on Pairing and Compare: type to filter, arrow keys and Enter (or a click) to choose, Escape to cancel.
+const optionList = (input) => document.getElementById(input.id + "List");
+function showFontOptions(input, q) {
+  q = q.trim().toLowerCase();
+  const rank = (f) => { const n = f.family.toLowerCase(); return n === q ? 0 : n.startsWith(q) ? 1 : 2; };
+  const found = S.families.filter((f) => f.family.toLowerCase().includes(q))
+    .sort((a, b) => (q ? rank(a) - rank(b) : 0) || a.popularity - b.popularity).slice(0, 8);
+  const list = optionList(input);
+  list.innerHTML = found.length ? found.map((f, i) => `<li id="${input.id}Option${i}" role="option" aria-selected="${i === 0}" data-family="${esc(f.family)}">${esc(f.family)}<span>${esc(f.category)}</span></li>`).join("")
+    : `<li class="none" role="presentation">No matching fonts</li>`;
+  list.hidden = false;
+  input.setAttribute("aria-expanded", "true");
+  if (found.length) input.setAttribute("aria-activedescendant", input.id + "Option0"); else input.removeAttribute("aria-activedescendant");
+}
+function closeFontOptions(input) {
+  optionList(input).hidden = true;
+  input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant");
+  input.value = input.dataset.slot ? C.fonts[input.dataset.slot].family : P[input.dataset.role];
+}
+function chooseFont(input, family) {
+  closeFontOptions(input);
+  if (input.dataset.slot) return setCompareFont(+input.dataset.slot, family);
+  setPairFont(input.dataset.role, family);
+  savePairs(); renderPairing();
+}
+for (const page of [$("#pairing"), $("#compare")]) {
+  page.addEventListener("input", (e) => { if (e.target.matches(".font-field input")) showFontOptions(e.target, e.target.value); });
+  page.addEventListener("click", (e) => {
+    if (e.target.matches(".font-field input") && optionList(e.target).hidden) { e.target.select(); showFontOptions(e.target, ""); }
+  });
+  page.addEventListener("focusout", (e) => { if (e.target.matches(".font-field input") && e.target.isConnected) closeFontOptions(e.target); });
+  page.addEventListener("mousedown", (e) => {
+    const list = e.target.closest(".font-options");
+    if (!list) return;
+    e.preventDefault();  // keep focus in the field
+    const option = e.target.closest("[data-family]");
+    if (option && e.button === 0) chooseFont(list.parentElement.querySelector("input"), option.dataset.family);
+  });
+  page.addEventListener("keydown", (e) => {
+    const input = e.target;
+    if (!input.matches(".font-field input") || e.isComposing) return;
+    const list = optionList(input), step = {ArrowDown: 1, ArrowUp: -1}[e.key];
+    if (step) {
+      e.preventDefault();
+      if (list.hidden) return showFontOptions(input, "");
+      const options = [...list.querySelectorAll("[data-family]")];
+      if (!options.length) return;
+      const next = options[(options.findIndex((o) => o.getAttribute("aria-selected") === "true") + step + options.length) % options.length];
+      options.forEach((o) => o.setAttribute("aria-selected", String(o === next)));
+      input.setAttribute("aria-activedescendant", next.id);
+    } else if (e.key === "Enter" && !list.hidden) {
+      const option = list.querySelector('[aria-selected="true"]');
+      if (option) chooseFont(input, option.dataset.family);
+    } else if (e.key === "Escape" && !list.hidden) closeFontOptions(input);
+  });
+}
+$("#pairing").addEventListener("change", (e) => {
+  if (!e.target.matches("select")) return;
+  P[e.target.dataset.role + "w"] = e.target.value;
+  savePairs(); renderPairing();
+});
+
+// ---------- compare ----------
+const COMPARE_MAX = 4;
+const COMPARE_TEXT = "Read a few lines at the size you’ll really use. Does the page look light or dark? Do words hold together, and do the letters keep a steady rhythm from one line to the next?";
+const COMPARE_ALIKE = "Il1 O0 5S 8B rn\u00a0m";  // characters that are easy to mix up
+const COMPARE_GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 &?!@#%()";
+// fonts: [{family, v}], one per column. untouched: still showing the default fonts
+const C = {fonts: [], untouched: true};
+
+function saveCompare() {
+  C.untouched = false;
+  try { localStorage.setItem("fm-compare", JSON.stringify(C.fonts)); } catch (e) { toast("Couldn't save: storage is unavailable"); }
+}
+function restoreCompare() {
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem("fm-compare") || "[]"); } catch (e) {}
+  saved = (Array.isArray(saved) ? saved : []).filter((x) => x && S.byName.has(x.family) && S.byName.get(x.family).variants.includes(x.v)).slice(0, COMPARE_MAX);
+  C.untouched = !saved.length;
+  if (saved.length) C.fonts = saved.map(({family, v}) => ({family, v}));
+  else compareWith(S.byName.has("Inter") ? "Inter" : S.families[0].family);
+}
+function compareColumn(family, weight) { return {family, v: nearestVariant(S.byName.get(family), weight)}; }
+// The most popular family like the first column's that isn't on the page yet.
+function nextCompareFont() {
+  const first = S.byName.get(C.fonts[0].family), script = mainScript(first);
+  const others = S.families.filter((f) => !C.fonts.some((x) => x.family === f.family));
+  const free = others.filter((f) => f.subsets.includes(script) && (script !== "latin" || !isSpecial(f)));
+  const like = free.filter((f) => f.category === first.category);
+  return [like, free, others].find((x) => x.length).reduce((a, f) => f.popularity < a.popularity ? f : a).family;
+}
+function compareWith(family) {  // starts over with a family and one like it
+  C.fonts = [compareColumn(family, 400)];
+  C.fonts.push(compareColumn(nextCompareFont(), 400));
+}
+function setCompareFont(i, family) {  // keeps the column's weight, so the comparison stays fair
+  C.fonts[i] = compareColumn(family, parseInt(C.fonts[i].v));
+  saveCompare(); renderCompare();
+}
+
+function compareFacts(f) {
+  const weights = [...new Set(f.variants.map((v) => parseInt(v)))].sort((a, b) => a - b);
+  return {
+    "Category": f.category,
+    "Styles": String(f.variants.length),
+    "Weights": weights.length > 1 ? `${weights[0]}–${weights[weights.length - 1]}` : String(weights[0]),
+    "Italics": f.variants.some((v) => v.endsWith("i")) ? "Yes" : "No",
+    "Variable axes": f.axes.map((a) => a.tag).join(", "),
+    "Scripts": String(f.subsets.filter((s) => s !== "menu").length),
+    "Designer": (f.designers || []).join(", "),
+    "Library": SOURCE_NAMES[f.source] || "Google Fonts",
+    "Added": f.dateAdded || "",
+  };
+}
+function renderCompare() {
+  const el = $("#compare"), focused = el.contains(document.activeElement) ? document.activeElement.id : "";
+  const scroll = (el.querySelector(".compare-table") || {}).scrollLeft || 0;
+  const cols = C.fonts.map(({family, v}, i) => ({f: S.byName.get(family), v, i}));
+  const facts = cols.map((c) => compareFacts(c.f));
+  const row = (cell) => `<div class="compare-row">${cols.map(cell).join("")}</div>`;
+  const sample = (label, cls, text) => row(({f, v}) => `<div class="compare-cell"><div class="label">${label}</div><div class="${cls}" style="${pairFontStyle(f, v)}">${esc(text)}</div></div>`);
+  el.innerHTML = `
+    <div class="page-head"><h2>Comparing ${cols.length} font${cols.length === 1 ? "" : "s"}</h2>
+      <button class="cell-btn" id="compareAdd" data-act="compare-add" style="flex:none;border-left:1px solid var(--line);border-right:0"${cols.length >= COMPARE_MAX ? ` disabled title="Up to ${COMPARE_MAX} fonts"` : ""}>+ Add font</button></div>
+    <div class="compare-table" style="--fonts:${cols.length}">
+      ${row(({f, i}) => `<div class="compare-pick">
+        <div class="font-field"><label for="compareFont${i}">Font ${i + 1}</label>
+          <input id="compareFont${i}" data-slot="${i}" type="text" value="${esc(f.family)}" autocomplete="off" spellcheck="false" role="combobox"
+            aria-autocomplete="list" aria-expanded="false" aria-controls="compareFont${i}List">
+          <ul id="compareFont${i}List" class="font-options" role="listbox" aria-label="Fonts" hidden></ul></div>
+        ${cols.length > 1 ? `<button class="compare-remove" data-act="compare-remove" data-slot="${i}" aria-label="Remove ${esc(f.family)}" title="Remove">✕</button>` : ""}</div>`)}
+      ${row(({f, v, i}) => `<div class="menu-cell"><select id="compareStyle${i}" data-slot="${i}" aria-label="${esc(f.family)} style">${f.variants.map((x) => `<option value="${x}"${x === v ? " selected" : ""}>${variantLabel(x)}</option>`).join("")}</select></div>`)}
+      ${row(({f, v}) => `<div class="compare-cell"><div class="sample" style="${pairFontStyle(f, v)};font-size:${S.size}px">${esc(S.text || DEFAULT_TEXT)}</div></div>`)}
+      ${row(({f, i}) => { const fam = esc(f.family), inst = !!S.installed[f.family], busy = S.busy.has(f.family), fav = S.favorites.has(f.family); return `<div class="compare-actions">
+        <button class="cell-btn${inst ? "" : " primary"}" id="compareInstall${i}" data-act="install" data-family="${fam}"${inst || busy ? " disabled" : ""}>${busy ? "Working…" : inst ? "✓ Installed" : "Install"}</button>
+        <button class="cell-btn" id="compareFav${i}" data-act="fav" data-family="${fam}" aria-pressed="${fav}" aria-label="Favorite ${fam}" title="Favorite">${fav ? "★" : "☆"}</button>
+        <button class="cell-btn" id="compareDetails${i}" data-act="details" data-family="${fam}">Details</button></div>`; })}
+      ${sample("Text at 16px", "compare-text", COMPARE_TEXT)}
+      ${sample("Easy to mix up", "compare-alike", COMPARE_ALIKE)}
+      ${sample("Characters", "compare-glyphs", COMPARE_GLYPHS)}
+      ${Object.keys(facts[0]).filter((k) => facts.some((x) => x[k])).map((k) => row(({i}) => `<div class="compare-fact"><div class="label">${k}</div>${esc(facts[i][k] || "—")}</div>`)).join("")}
+    </div>`;
+  el.querySelector(".compare-table").scrollLeft = scroll;
+  if (focused && document.getElementById(focused)) document.getElementById(focused).focus({preventScroll: true});
+  for (const {f, v} of cols) loadPreview(f, [v]);
+}
+function compareAction(act, t) {
+  if (act === "compare") {  // from the details panel
+    const family = t.dataset.family;
+    let i = C.fonts.findIndex((x) => x.family === family);
+    if (C.untouched) { compareWith(family); i = 0; }
+    else if (i < 0) {
+      if (C.fonts.length === COMPARE_MAX) toast(`Replaced ${C.fonts.pop().family}: Compare holds ${COMPARE_MAX} fonts`);
+      i = C.fonts.push(compareColumn(family, parseInt(C.fonts[0].v))) - 1;
+    }
+    closeDrawer();
+    S.view = "Compare"; saveCompare(); renderChips(); render(); scrollTo(0, 0);
+    return $(`#compareStyle${i}`).focus();
+  }
+  if (act === "compare-add") {
+    const i = C.fonts.push(compareColumn(nextCompareFont(), parseInt(C.fonts[0].v))) - 1;
+    saveCompare(); renderCompare();
+    const input = $(`#compareFont${i}`);  // filled in already, and ready to type another name
+    input.focus(); input.select();
+    return showFontOptions(input, "");
+  }
+  if (act === "compare-remove") {
+    C.fonts.splice(t.dataset.slot, 1);
+    saveCompare(); renderCompare();
+    $("#compareAdd").focus();
+  }
+}
+$("#compare").addEventListener("change", (e) => {
+  if (!e.target.matches("select")) return;
+  C.fonts[e.target.dataset.slot].v = e.target.value;
+  saveCompare(); renderCompare();
+});
+
 // ---------- actions ----------
 let toastTimer;
 function toast(msg) {
@@ -586,7 +1142,7 @@ async function toggleFav(family) {
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-act],[data-view],[data-cat],.card");
   if (!t) return;
-  if (t.dataset.view) { S.view = t.dataset.view; renderChips(); return render(); }
+  if (t.dataset.view) { S.view = t.dataset.view; renderChips(); render(); return scrollTo(0, 0); }
   if (t.dataset.cat) { S.cat = t.dataset.cat; savePrefs(); renderChips(); return render(); }
   const act = t.dataset.act;
   if (act === "install") return doInstall(t.dataset.family, false);
@@ -602,6 +1158,9 @@ document.addEventListener("click", (e) => {
   if (act === "dismiss-new") return hideBanner();
   if (act === "clear-new") return clearNew();
   if (act === "close") return closeDrawer();
+  if (act && act.startsWith("pair")) return pairAction(act, t);
+  if (act && act.startsWith("compare")) return compareAction(act, t);
+  if (act === "details") return openDrawer(t.dataset.family);
   if (act === "copy") return navigator.clipboard.writeText($("#embed").textContent).then(() => toast("Embed code copied"));
   if (act) return;
   if (t.classList.contains("card")) openDrawer(t.dataset.family);
@@ -609,7 +1168,7 @@ document.addEventListener("click", (e) => {
 $("#scrim").addEventListener("click", closeDrawer);
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeDrawer();
-  if (e.key === "/" && document.activeElement.tagName !== "INPUT") { e.preventDefault(); openSearch(); }
+  if (e.key === "/" && document.activeElement.tagName !== "INPUT") { e.preventDefault(); PAGES[S.view] ? $(`#${S.view.toLowerCase()} .font-field input`).focus() : openSearch(); }
 });
 
 let searchTimer;
@@ -637,11 +1196,31 @@ $("#searchWrap").addEventListener("focusout", (e) => {
   if (!$("#search").value && !$("#searchWrap").contains(e.relatedTarget)) closeSearch();
 });
 $("#search").addEventListener("input", (e) => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { S.q = e.target.value; render(); }, 120); });
-$("#preview").addEventListener("input", (e) => {
-  S.text = e.target.value; savePrefs();
+function renderPresets() {
+  $("#presets").innerHTML = Object.keys(PRESETS).map((p) => `<button class="chip" type="button" data-preset="${p}" aria-pressed="false">${p}</button>`).join("");
+  markPreset();
+}
+function markPreset() {  // also shows the clear button while there is text to clear
+  $("#previewClear").hidden = !S.text;
+  document.querySelectorAll("[data-preset]").forEach((b) => b.setAttribute("aria-pressed", String(PRESETS[b.dataset.preset] === S.text)));
+}
+$("#presets").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-preset]");
+  if (!b) return;
+  const text = PRESETS[b.dataset.preset];
+  setPreview($("#preview").value = S.text === text ? "" : text);  // a second click clears it
+});
+$("#previewClear").addEventListener("click", () => {
+  setPreview($("#preview").value = "");
+  $("#preview").focus();
+});
+$("#preview").addEventListener("input", (e) => setPreview(e.target.value));
+function setPreview(text) {
+  S.text = text; savePrefs(); markPreset();
   const txt = S.text || DEFAULT_TEXT;
   document.querySelectorAll(".sample, .style-row .s").forEach((el) => (el.textContent = txt));
-});
+  document.querySelectorAll(".pair-h").forEach((el) => (el.textContent = S.text || PAIR_HEADING));
+}
 function updateSizeFill() {
   const el = $("#size");
   el.style.setProperty("--fill", ((el.value - el.min) / (el.max - el.min)) * 100 + "%");
@@ -649,6 +1228,8 @@ function updateSizeFill() {
 $("#size").addEventListener("input", (e) => {
   S.size = +e.target.value; $("#sizeVal").textContent = S.size + "px"; savePrefs(); updateSizeFill();
   document.querySelectorAll(".sample").forEach((el) => (el.style.fontSize = S.size + "px"));
+  const heading = $(".pair-specimen .pair-h");
+  if (heading) heading.style.fontSize = S.size + "px";
 });
 $("#sort").addEventListener("change", (e) => { S.sort = e.target.value; savePrefs(); render(); });
 function applyLayout() {
@@ -718,7 +1299,7 @@ function renderChecked() {
 
 // ---------- boot ----------
 (async function boot() {
-  $("#preview").value = S.text; $("#size").value = S.size; updateSizeFill(); $("#sizeVal").textContent = S.size + "px"; $("#sort").value = S.sort; applyLayout();
+  $("#preview").value = S.text; renderPresets(); $("#size").value = S.size; updateSizeFill(); $("#sizeVal").textContent = S.size + "px"; $("#sort").value = S.sort; applyLayout();
   $("#empty").hidden = false; $("#empty").textContent = "Loading the font catalogs…";
   try {
     const [cat] = await Promise.all([api("/api/catalog"), refreshState()]);
@@ -741,6 +1322,8 @@ function renderChecked() {
     Object.keys(SOURCE_NAMES).filter((k) => bySource[k]).map((k) => `<option value="${k}">${SOURCE_NAMES[k]} (${bySource[k].toLocaleString()})</option>`).join("");
   if (!bySource[S.source]) S.source = "";
   $("#source").value = S.source;
+  restorePairs();
+  restoreCompare();
   renderChips();
   render();
   renderBanner();

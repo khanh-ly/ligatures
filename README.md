@@ -32,11 +32,13 @@ See the [1.1.0 release notes](https://github.com/khanh-ly/ligatures/releases/tag
 
 ## Features
 
-- **Browse two libraries.** The full Google Fonts catalog (about 1,950 families) plus Fontshare's free families (about 65 more), with live previews in your own text and size. Families that both libraries offer are shown once, from Google Fonts.
+- **Browse two libraries.** The full Google Fonts catalog (about 1,950 families) plus Fontshare's free families (about 65 more), with live previews in your own text and size, or with a preset: pangram, alphabet, numbers or paragraph. Families that both libraries offer are shown once, from Google Fonts.
 - **Filter by library.** Show everything, or only Google Fonts or Fontshare. Fontshare families carry a badge and list their license in the details panel.
 - **Find fonts fast.** Search by family or designer, filter by category and language, and sort by popularity, trending, newest, name or number of styles.
 - **Grid and list views.** Switch between them with a short build-up animation. Your choice is remembered.
 - **Details panel.** Every weight and italic, the designer, dates, variable axes, a link to the Google Fonts page and copy-paste web embed code.
+- **Font pairing.** Set a heading font and a body font together, with suggestions for either one based on contrast, matching type families and well-known pairs. Swap, shuffle, save pairs, install both fonts at once or copy the CSS. Start from **Pairing** in the sidebar, or with **Pair** in any font's details.
+- **Compare.** Set up to four fonts side by side: your preview text, running text, characters that are easy to mix up, the full alphabet and the facts (styles, weights, scripts, designer). Start from **Compare** in the sidebar, or with **Compare** in any font's details.
 - **Install and uninstall.** Fonts go straight into `~/Library/Fonts`, so they appear in every app at once. Uninstalling moves the files to the Trash, and the app only ever removes fonts it installed itself.
 - **New font alerts.** Each launch checks both libraries for families added since the previous launch and highlights them.
 - **Favorites.** Star families to find them again later.
