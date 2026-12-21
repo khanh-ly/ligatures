@@ -13,11 +13,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     var server: FontServer?
     var status: NSTextField!
 
+    let updates = UpdateChecker()
+    var checkedForUpdatesOnLaunch = false
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         buildMenu()
         buildWindow()
+        updates.window = { [weak self] in self?.window }
+        updates.open = { [weak self] url in self?.openExternally(url) }
+        updates.log = { [weak self] message in self?.server?.log(message) }
         startServer()
     }
+
+    @objc func checkForUpdates(_ sender: Any?) { updates.check(manual: true) }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
@@ -82,6 +90,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     func loadPage() {
+        if !checkedForUpdatesOnLaunch {  // a quiet check shortly after the window first shows the app
+            checkedForUpdatesOnLaunch = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.updates.check(manual: false) }
+        }
         status.isHidden = true
         webView.isHidden = false
         webView.load(URLRequest(url: URL(string: "http://127.0.0.1:\(port)/")!))
@@ -282,6 +294,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
 
         let helpItem = NSMenuItem()
         let help = NSMenu(title: "Help")
+        help.addItem(withTitle: "Check for Updates…", action: #selector(checkForUpdates(_:)), keyEquivalent: "")
+        help.addItem(.separator())
         help.addItem(withTitle: "Ligatures on GitHub", action: #selector(openProjectPage(_:)), keyEquivalent: "")
         helpItem.submenu = help
         main.addItem(helpItem)

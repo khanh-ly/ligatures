@@ -40,6 +40,7 @@ See the [1.1.0 release notes](https://github.com/khanh-ly/ligatures/releases/tag
 - **Install and uninstall.** Fonts go straight into `~/Library/Fonts`, so they appear in every app at once. Uninstalling moves the files to the Trash, and the app only ever removes fonts it installed itself.
 - **New font alerts.** Each launch checks both libraries for families added since the previous launch and highlights them.
 - **Favorites.** Star families to find them again later.
+- **Update checks.** The Mac app checks for a new version each time it opens, and on demand from **Help → Check for Updates…**. When one is available it offers to download it; you can also skip a version.
 - **Accessible.** WCAG AA contrast in light and dark mode, visible keyboard focus, and Reduce Motion is respected.
 
 ## Requirements

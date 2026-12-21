@@ -12,7 +12,7 @@ MIN_MACOS=12.0
 for ARCH in arm64 x86_64; do
   echo "Compiling for ${ARCH}…"
   swiftc -O -swift-version 5 -target "$ARCH-apple-macos$MIN_MACOS" -o "build/tmp/Ligatures-$ARCH" \
-    macos/main.swift macos/FontServer.swift -framework Cocoa -framework WebKit -framework Network
+    macos/main.swift macos/FontServer.swift macos/UpdateChecker.swift -framework Cocoa -framework WebKit -framework Network
 done
 lipo -create -output "$APP/Contents/MacOS/Ligatures" build/tmp/Ligatures-arm64 build/tmp/Ligatures-x86_64
 
