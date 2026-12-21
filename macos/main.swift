@@ -215,22 +215,41 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         button.bezelStyle = .rounded
         button.toolTip = AppDelegate.projectURL.absoluteString
 
+        // Support section, set apart from the app details by a thin line
+        let divider = NSBox()
+        divider.boxType = .separator
+        divider.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([divider.widthAnchor.constraint(equalToConstant: 240)])
+        let supportButton = NSButton(title: "Support me on Ko-fi", target: self, action: #selector(openSupportPage(_:)))
+        supportButton.bezelStyle = .rounded
+        supportButton.toolTip = AppDelegate.supportURL.absoluteString
+
+        let version = label("Version \(info["CFBundleShortVersionString"] as? String ?? "1.0")", size: 11, color: .secondaryLabelColor)
+        let description = label("Browse and install Google Fonts and Fontshare families on your Mac.", size: 11, color: .secondaryLabelColor)
+        let supportText = label("If this tool helped you, consider supporting its development", size: 11, color: .secondaryLabelColor)
         let stack = NSStackView(views: [
             icon,
             label("Ligatures", size: 18, weight: .bold),
-            label("Version \(info["CFBundleShortVersionString"] as? String ?? "1.0")", size: 11, color: .secondaryLabelColor),
+            version,
             label("The free fonts manager.", size: 12, weight: .semibold),
-            label("Browse and install Google Fonts and Fontshare families on your Mac.", size: 11, color: .secondaryLabelColor),
+            description,
             button,
+            divider,
+            label("Support this project", size: 12, weight: .semibold),
+            supportText,
+            supportButton,
             label(info["NSHumanReadableCopyright"] as? String ?? "", size: 10, color: .tertiaryLabelColor),
         ])
         stack.orientation = .vertical
         stack.alignment = .centerX
         stack.spacing = 6
         stack.setCustomSpacing(12, after: icon)
-        stack.setCustomSpacing(12, after: stack.views[2])  // version → tagline
-        stack.setCustomSpacing(16, after: stack.views[4])  // description → button
-        stack.setCustomSpacing(14, after: button)
+        stack.setCustomSpacing(12, after: version)
+        stack.setCustomSpacing(16, after: description)
+        stack.setCustomSpacing(18, after: button)
+        stack.setCustomSpacing(16, after: divider)
+        stack.setCustomSpacing(14, after: supportText)
+        stack.setCustomSpacing(18, after: supportButton)
         stack.edgeInsets = NSEdgeInsets(top: 36, left: 24, bottom: 20, right: 24)  // top clears the transparent title bar
         stack.translatesAutoresizingMaskIntoConstraints = false
 
@@ -246,6 +265,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     }
 
     @objc func openProjectPage(_ sender: Any?) { NSWorkspace.shared.open(AppDelegate.projectURL) }
+
+    static let supportURL = URL(string: "https://ko-fi.com/chinkone")!
+    @objc func openSupportPage(_ sender: Any?) { NSWorkspace.shared.open(AppDelegate.supportURL) }
 
     // MARK: - Menu
 
