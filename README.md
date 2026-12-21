@@ -5,7 +5,7 @@
 ![macOS 12+](https://img.shields.io/badge/macOS-12%2B-lightgrey)
 [![MIT License](https://img.shields.io/github/license/khanh-ly/ligatures)](LICENSE)
 
-**Ligatures is a free, open-source font manager for macOS.** Browse, search and preview every free font family on [Google Fonts](https://fonts.google.com) and [Fontshare](https://www.fontshare.com), then install fonts on your Mac with one click: no account and no subscription.
+**Ligatures is a free, open-source font manager for macOS.** Browse, preview, pair and compare every free font family on [Google Fonts](https://fonts.google.com) and [Fontshare](https://www.fontshare.com), then install fonts on your Mac with one click: no account and no subscription.
 
 It runs entirely on your machine, either as a self-contained Mac app or as a small Python server (standard library only) that you open in your browser.
 
@@ -30,13 +30,24 @@ Unzip it and drag **Ligatures** into your Applications folder. The app isn't not
 
 See the [1.1.0 release notes](https://github.com/khanh-ly/ligatures/releases/tag/v1.1.0) for details. Upgrading from 1.0? Replace the app in Applications; your installed fonts and favorites are kept.
 
+### Coming in the next version
+
+These are already in the source code but not in the 1.1.0 download. To use them now, [build the app yourself](#as-a-mac-app).
+
+- A sidebar with **Browse**, **Pairing** and **Compare**.
+- Font pairing, with suggestions and saved pairs.
+- Up to four fonts compared side by side.
+- Preset preview texts, and a button to clear the preview field.
+- Update checks in the Mac app.
+
 ## Features
 
-- **Browse two libraries.** The full Google Fonts catalog (about 1,950 families) plus Fontshare's free families (about 65 more), with live previews in your own text and size, or with a preset: pangram, alphabet, numbers or paragraph. Families that both libraries offer are shown once, from Google Fonts.
+- **Browse two libraries.** The full Google Fonts catalog (about 1,950 families) plus Fontshare's free families (about 65 more), with live previews in your own text and size. Families that both libraries offer are shown once, from Google Fonts.
+- **Preview presets.** Fill the preview field with a pangram, the alphabet, numbers or a paragraph in one click, and clear it with ✕. The text applies everywhere: Browse, Pairing, Compare and the details panel.
 - **Filter by library.** Show everything, or only Google Fonts or Fontshare. Fontshare families carry a badge and list their license in the details panel.
 - **Find fonts fast.** Search by family or designer, filter by category and language, and sort by popularity, trending, newest, name or number of styles.
 - **Grid and list views.** Switch between them with a short build-up animation. Your choice is remembered.
-- **Details panel.** Every weight and italic, the designer, dates, variable axes, a link to the Google Fonts page and copy-paste web embed code.
+- **Details panel.** Every weight and italic, the designer, dates, variable axes, a link to the family's Google Fonts or Fontshare page and copy-paste web embed code.
 - **Font pairing.** Set a heading font and a body font together, with suggestions for either one based on contrast, matching type families and well-known pairs. Swap, shuffle, save pairs, install both fonts at once or copy the CSS. Start from **Pairing** in the sidebar, or with **Pair** in any font's details.
 - **Compare.** Set up to four fonts side by side: your preview text, running text, characters that are easy to mix up, the full alphabet and the facts (styles, weights, scripts, designer). Start from **Compare** in the sidebar, or with **Compare** in any font's details.
 - **Install and uninstall.** Fonts go straight into `~/Library/Fonts`, so they appear in every app at once. Uninstalling moves the files to the Trash, and the app only ever removes fonts it installed itself.
@@ -94,8 +105,9 @@ This opens http://127.0.0.1:8765 in your browser. Press Ctrl+C to stop it.
 
 | Key | Action |
 |---|---|
-| `/` | Open search |
-| `Esc` | Clear and close search, or close the details panel |
+| `/` | Open search; on Pairing and Compare, go to the first font field |
+| `Esc` | Clear and close search, close a font list, or close the details panel |
+| `↑` `↓` `Enter` | Choose from a font list on Pairing and Compare |
 
 ## Where things are stored
 
@@ -105,7 +117,7 @@ This opens http://127.0.0.1:8765 in your browser. Press Ctrl+C to stop it.
 | Favorites, install records, cached catalogs | `~/Library/Application Support/FontManager` | `~/.local/share/fontmanager` |
 | Mac app log | `~/Library/Logs/FontManager.log` | — |
 
-The terminal version and the Mac app share the same data, so they show the same installed fonts and favorites.
+The terminal version and the Mac app share the same data, so they show the same installed fonts and favorites. Your preview text, view settings, saved pairs and Compare selection are kept separately by the app and by each browser.
 
 Uninstalled fonts go to the Trash. If the Trash can't be used, they're kept in a `Removed Fonts` folder inside the data folder instead. The terminal version moves files to the Trash through Finder, so the first time, macOS asks whether Terminal may control Finder.
 
@@ -119,6 +131,7 @@ Uninstalled fonts go to the Trash. If the Trash can't be used, they're kept in a
 - Sorting by popularity or trending interleaves the libraries: each Fontshare family's rank within Fontshare is scaled to Google's range.
 - Previews load through the Google Fonts CSS API, or from Fontshare's web fonts, and only for cards that are on screen.
 - The Mac app (`macos/main.swift`) is a WKWebView window around its built-in server. It's built as a universal binary (Apple silicon and Intel) targeting macOS 12.
+- The Mac app's update check (`macos/UpdateChecker.swift`) asks GitHub for the latest release. The terminal version doesn't check for updates.
 
 ## Project layout
 
@@ -130,6 +143,7 @@ make_screenshots.sh      regenerates the README screenshots in docs/
 site/                    the website, published to GitHub Pages by .github/workflows/pages.yml
 macos/main.swift         native app window
 macos/FontServer.swift   the app's built-in server (Swift port of fontmanager.py)
+macos/UpdateChecker.swift  checks GitHub for a newer release
 macos/Info.plist         app bundle settings
 macos/make_icon.swift    builds the app icon from macos/icon-source.png
 macos/make_screenshot.swift  renders a screenshot mockup (used by make_screenshots.sh)
@@ -140,7 +154,7 @@ docs/                    README screenshots (light and dark) and the social prev
 
 Ligatures itself is released under the [MIT License](LICENSE).
 
-The fonts it installs are not part of Ligatures and keep their own licenses. Google Fonts families are open source, mostly under the SIL Open Font License. Fontshare families use either the SIL Open Font License or the ITF Free Font License, which allows free personal and commercial use. Each family's license is shown in its details panel. Check it before redistributing font files.
+The fonts it installs are not part of Ligatures and keep their own licenses. Google Fonts families are open source, mostly under the SIL Open Font License. Fontshare families use either the SIL Open Font License or the ITF Free Font License, which allows free personal and commercial use. For Fontshare families, the license is shown in the details panel; for Google Fonts families, see the family's page on Google Fonts. Check it before redistributing font files.
 
 ## Notes
 

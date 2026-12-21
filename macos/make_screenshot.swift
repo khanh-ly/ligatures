@@ -23,6 +23,11 @@ final class Shooter: NSObject, WKNavigationDelegate {
     override init() {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()  // fresh preferences: default grid view, nothing saved
+        // WebKit pauses CSS transitions in an off-screen window, which would leave some colors at their starting value.
+        config.userContentController.addUserScript(WKUserScript(source: """
+            const style = document.createElement('style'); style.textContent = '* { transition: none !important; }';
+            document.documentElement.append(style);
+            """, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         web = WKWebView(frame: NSRect(origin: .zero, size: size), configuration: config)
         web.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         window = NSWindow(contentRect: NSRect(origin: NSPoint(x: -20000, y: -20000), size: size), styleMask: [.borderless],
