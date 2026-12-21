@@ -18,27 +18,19 @@ It runs entirely on your machine, either as a self-contained Mac app or as a sma
 
 ## Download
 
-**[Download Ligatures 1.1.0 for Mac](https://github.com/khanh-ly/ligatures/releases/latest/download/ligatures.zip)** (macOS 12 or later, Apple silicon or Intel), or see all [releases](https://github.com/khanh-ly/ligatures/releases). Website: [khanh-ly.github.io/ligatures](https://khanh-ly.github.io/ligatures/).
+**[Download Ligatures 1.2.0 for Mac](https://github.com/khanh-ly/ligatures/releases/latest/download/ligatures.zip)** (macOS 12 or later, Apple silicon or Intel), or see all [releases](https://github.com/khanh-ly/ligatures/releases). Website: [khanh-ly.github.io/ligatures](https://khanh-ly.github.io/ligatures/).
 
 Unzip it and drag **Ligatures** into your Applications folder. The app isn't notarized by Apple, so the first time you open it, macOS asks you to approve it in System Settings; see [On another Mac](#on-another-mac) for the steps.
 
-### What's new in 1.1.0
+### What's new in 1.2.0
 
-- A new red app icon.
-- Each release is now built and checked by GitHub Actions, with a SHA-256 checksum file next to the download.
-- The repository and the download now use lowercase names (`khanh-ly/ligatures`, `ligatures.zip`). Old links keep working.
+- **Font pairing:** a heading font and a body font together, with suggestions and saved pairs.
+- **Compare:** up to four fonts side by side.
+- **A sidebar** with Browse, Pairing and Compare.
+- **Preview presets** (pangram, alphabet, numbers, paragraph) and a button to clear the preview.
+- **Update checks** in the Mac app, on launch and from **Help → Check for Updates…**.
 
-See the [1.1.0 release notes](https://github.com/khanh-ly/ligatures/releases/tag/v1.1.0) for details. Upgrading from 1.0? Replace the app in Applications; your installed fonts and favorites are kept.
-
-### Coming in the next version
-
-These are already in the source code but not in the 1.1.0 download. To use them now, [build the app yourself](#as-a-mac-app).
-
-- A sidebar with **Browse**, **Pairing** and **Compare**.
-- Font pairing, with suggestions and saved pairs.
-- Up to four fonts compared side by side.
-- Preset preview texts, and a button to clear the preview field.
-- Update checks in the Mac app.
+See the [1.2.0 release notes](https://github.com/khanh-ly/ligatures/releases/tag/v1.2.0) for details. Upgrading? Replace the app in Applications; your installed fonts and favorites are kept. From 1.2.0 on, Ligatures tells you when there's a new version.
 
 ## Features
 

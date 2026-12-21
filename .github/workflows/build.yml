@@ -1,5 +1,6 @@
 # Builds ligatures.zip on macOS for every push to main, every pull request, and on demand.
-# Pushing a version tag (e.g. v1.1.0) also attaches the zip to that version's GitHub release.
+# Pushing a version tag (e.g. v1.2.0) also attaches the zip to that version's GitHub release. If
+# .github/release-notes/<tag>.md exists, a new release uses it as its notes, followed by the zip's checksum.
 name: Build
 
 on:
@@ -42,6 +43,10 @@ jobs:
     permissions:
       contents: write  # to create the release and upload the zip
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/release-notes
+
       - uses: actions/download-artifact@v4
         with:
           name: ligatures
@@ -52,6 +57,16 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
-          gh release view "$TAG" >/dev/null 2>&1 \
-            || gh release create "$TAG" --title "Ligatures ${TAG#v}" --generate-notes
+          NOTES=".github/release-notes/$TAG.md"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "The release exists already; only the files are replaced."
+          elif [ -f "$NOTES" ]; then
+            { cat "$NOTES"
+              printf '\n## Checksum\n\nSHA-256 of `ligatures.zip`, also in the attached `ligatures.zip.sha256`:\n\n```\n%s\n```\n' "$(cut -d' ' -f1 ligatures.zip.sha256)"
+              printf '\nNot affiliated with or endorsed by Google or Indian Type Foundry. Fonts keep their own licenses.\n'
+            } > notes.md
+            gh release create "$TAG" --title "Ligatures ${TAG#v}" --notes-file notes.md
+          else
+            gh release create "$TAG" --title "Ligatures ${TAG#v}" --generate-notes
+          fi
           gh release upload "$TAG" ligatures.zip ligatures.zip.sha256 --clobber
