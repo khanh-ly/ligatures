@@ -97,6 +97,9 @@ h2 { margin: 0 0 28px; font-size: 13px; font-weight: 600; letter-spacing: .12em;
 .cell { padding: 28px 32px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .cell h3 { margin: 0 0 8px; font-size: 17px; }
 .cell p { margin: 0; color: var(--muted); font-size: 15px; }
+.cell .soon { display: inline-block; margin-left: 8px; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--muted); vertical-align: 1px; }
+.note { margin: -12px 0 28px; color: var(--muted); font-size: 15px; }
 .cell .num { display: block; margin-bottom: 14px; font-size: 13px; font-weight: 600; color: var(--brand); font-variant-numeric: tabular-nums; }
 
 ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: step; display: grid; grid-template-columns: repeat(3, 1fr);
@@ -166,13 +169,17 @@ footer p { margin: 4px 0; }
 
   <section id="features">
     <h2 class="pad">Features</h2>
+    <p class="note pad">Features marked “Next version” are in the source code and come with the next download. To use them now, <a href="https://github.com/khanh-ly/ligatures#as-a-mac-app">build the app yourself</a>.</p>
     <div class="cells">
       <div class="cell"><span class="num">01</span><h3>Two free libraries</h3><p>About 2,000 font families from Google Fonts and Fontshare in one place, each shown once.</p></div>
-      <div class="cell"><span class="num">02</span><h3>Live previews</h3><p>Type your own text, set the size, and compare fonts side by side in a grid or a list.</p></div>
+      <div class="cell"><span class="num">02</span><h3>Live previews</h3><p>Type your own text, set the size, and see every font in it, in a grid or a list.</p></div>
       <div class="cell"><span class="num">03</span><h3>Find fonts fast</h3><p>Search by family or designer, filter by library, category and language, and sort by popularity or what's new.</p></div>
       <div class="cell"><span class="num">04</span><h3>One-click install</h3><p>Fonts go straight into your Fonts folder and appear in every app. Uninstalling moves them to the Trash.</p></div>
-      <div class="cell"><span class="num">05</span><h3>Every style, every detail</h3><p>See all weights and italics, variable axes, the license and ready-to-paste web embed code.</p></div>
+      <div class="cell"><span class="num">05</span><h3>Every style, every detail</h3><p>See all weights and italics, variable axes, the designer and ready-to-paste web embed code.</p></div>
       <div class="cell"><span class="num">06</span><h3>New font alerts</h3><p>Each time you open Ligatures it checks both libraries and highlights families added since last time.</p></div>
+      <div class="cell"><span class="num">07<span class="soon">Next version</span></span><h3>Font pairing</h3><p>Choose a heading font and a body font, with suggestions for either one. Save pairs you like and install both at once.</p></div>
+      <div class="cell"><span class="num">08<span class="soon">Next version</span></span><h3>Compare side by side</h3><p>Set up to four fonts next to each other, with running text, look-alike characters such as Il1 and O0, and the facts.</p></div>
+      <div class="cell"><span class="num">09<span class="soon">Next version</span></span><h3>Presets and updates</h3><p>Preview a pangram, the alphabet, numbers or a paragraph in one click, and hear about new versions of Ligatures.</p></div>
     </div>
   </section>
 
@@ -192,7 +199,7 @@ footer p { margin: 4px 0; }
       <details><summary>Which fonts can I install?</summary>
         <p>Every family on Google Fonts and the free families on Fontshare, about 2,000 in total. Families both libraries offer appear once, from Google Fonts.</p></details>
       <details><summary>Can I use the fonts commercially?</summary>
-        <p>Google Fonts families are open source, mostly under the SIL Open Font License. Fontshare families use the SIL Open Font License or the ITF Free Font License, which allows personal and commercial use. Each family's license is shown in its details panel.</p></details>
+        <p>Google Fonts families are open source, mostly under the SIL Open Font License. Fontshare families use the SIL Open Font License or the ITF Free Font License, which allows personal and commercial use. Fontshare families show their license in the details panel; for Google Fonts families, check the family's page on Google Fonts.</p></details>
       <details><summary>Where are fonts installed, and how do I remove them?</summary>
         <p>In your user Fonts folder (~/Library/Fonts), so every app can use them right away. Uninstall from the font's details panel; the files go to the Trash. Ligatures only ever removes fonts it installed.</p></details>
       <details><summary>Why does macOS warn me the first time I open it?</summary>
